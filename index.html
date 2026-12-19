@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0E2A1F">
+<title>Puffer Christmas Hunt · Final Stage</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50,4 L61,38 L97,38 L68,59 L79,94 L50,73 L21,94 L32,59 L3,38 L39,38 Z' fill='%23E8B931'/%3E%3C/svg%3E">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&family=Libre+Baskerville:wght@400;700&display=swap');
+:root{
+  --sand:#E6F0E9; --sand-2:#CFE2D6; --wine:#0E2A1F; --mauve:#3F6B58; --gold:#D8B45C; --red:#C8102E; --pink:#E8B931; --white:#fff;
+  --serif:'Libre Baskerville', Georgia, serif; --sans:'Poppins', -apple-system, sans-serif;
+}
+*{ box-sizing:border-box; }
+html,body{
+  margin:0; padding:0; height:100%;
+  background: radial-gradient(ellipse at 50% 35%, #1C5640 0%, #113726 45%, #051209 100%) fixed, var(--wine);
+  font-family:var(--sans); overflow:hidden; color:var(--sand);
+  -webkit-tap-highlight-color:transparent; user-select:none;
+}
+.scene{ position:relative; width:100%; height:100vh; height:100dvh; display:flex; flex-direction:column; align-items:center; overflow:hidden; }
+.ambient{ position:absolute; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
+.float-heart{ position:absolute; bottom:-40px; animation:rise linear infinite; opacity:0; }
+.float-heart svg{ width:100%; height:100%; display:block; }
+@keyframes rise{
+  0%{ transform:translateY(0) translateX(0) rotate(var(--rot,0deg)); opacity:0; }
+  10%{ opacity:var(--op,0.35); }
+  90%{ opacity:calc(var(--op,0.35) * 0.6); }
+  100%{ transform:translateY(-115vh) translateX(var(--drift,20px)) rotate(var(--rot,0deg)); opacity:0; }
+}
+.header{ position:relative; z-index:2; text-align:center; padding:clamp(18px,4vh,36px) 16px clamp(8px,2vh,16px); transition:opacity 1s ease, filter 1s ease; text-shadow:0 2px 10px rgba(5,18,9,0.85); }
+.header h1{ font-family:var(--serif); font-weight:700; letter-spacing:0.06em; font-size:clamp(20px,3.4vw,30px); margin:0 0 4px; color:var(--sand); text-transform:uppercase; }
+.header p{ font-weight:300; font-size:clamp(11px,1.6vw,13px); letter-spacing:0.12em; text-transform:uppercase; color:var(--gold); margin:0; }
+.board-wrap{ position:relative; z-index:2; flex:1; width:100%; display:flex; align-items:center; justify-content:center; padding:6px 10px clamp(20px,4vh,40px); min-height:0; transition:opacity 1s ease, filter 1s ease, transform 1s ease; }
+.board{ display:grid; grid-template-columns:repeat(4,1fr); grid-template-rows:repeat(6,1fr); gap:clamp(6px,1.4vw,14px); width:min(94vw,420px); height:min(74vh,72vmin,680px); perspective:1200px; }
+@media (max-width:699px){ .board{ height:auto; aspect-ratio:2/3; width:min(94vw,420px,calc((100vh - 150px)*2/3)); width:min(94vw,420px,calc((100dvh - 150px)*2/3)); } }
+@media (min-width:700px){ .board{ width:min(58vw,500px); height:min(76vh,600px); } }
+.card{ position:relative; width:100%; height:100%; cursor:pointer; transform-style:preserve-3d; transition:transform 0.65s cubic-bezier(.4,.2,.2,1), opacity 0.6s ease; }
+.card.flipped{ transform:rotateY(180deg); }
+.card.removed{ pointer-events:none; }
+.card.hidden-slot{ visibility:hidden; }
+.card-face{ position:absolute; inset:0; border-radius:10px; backface-visibility:hidden; -webkit-backface-visibility:hidden; display:flex; align-items:center; justify-content:center; box-shadow:0 3px 10px rgba(0,0,0,0.35), inset 0 0 0 1px rgba(255,255,255,0.06); overflow:hidden; }
+.card-back{ background:radial-gradient(circle at 30% 25%, rgba(255,255,255,0.12), transparent 55%), linear-gradient(155deg, #B0213A 0%, #8E1B2E 55%, #3a0a12 120%); border:1px solid rgba(232,185,49,0.4); }
+.card-back::before{ content:""; position:absolute; inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 100 100'%3E%3Cpath d='M50,4 L61,38 L97,38 L68,59 L79,94 L50,73 L21,94 L32,59 L3,38 L39,38 Z' transform='scale(0.4) translate(10,10)' fill='%23E8B931' fill-opacity='0.3'/%3E%3Cpath d='M50,4 L61,38 L97,38 L68,59 L79,94 L50,73 L21,94 L32,59 L3,38 L39,38 Z' transform='translate(55,55) scale(0.4)' fill='%23ffffff' fill-opacity='0.18'/%3E%3C/svg%3E");
+  background-size:22px 22px; }
+.card-back::after{ content:""; position:absolute; inset:4%; border:1px solid rgba(232,185,49,0.5); box-shadow:inset 0 0 0 3px rgba(58,10,18,0.25), inset 0 0 0 4px rgba(255,255,255,0.2); border-radius:4px; }
+.card-front{ background:linear-gradient(160deg, #F6F9F7 0%, var(--sand) 100%); transform:rotateY(180deg); padding:8%; }
+.card-front img{ width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 2px 4px rgba(14,42,31,0.25)); }
+.card-front .mini-heart{ position:absolute; right:7%; top:6%; width:18%; opacity:0.9; }
+.card-number{ position:absolute; left:8%; bottom:4%; font-family:var(--serif); font-weight:700; font-size:clamp(13px,2.6vw,19px); color:var(--wine); line-height:1; }
+.card.special .card-front{ background:linear-gradient(160deg, #FBF1D6 0%, #F1E3B8 100%); }
+.card.matched-flash .card-front{ box-shadow:0 0 0 2px rgba(255,255,255,0.6), 0 3px 10px rgba(0,0,0,0.35); }
+.pop-heart{ position:fixed; pointer-events:none; animation:popfloat 1s ease-out forwards; z-index:5; }
+@keyframes popfloat{ 0%{ transform:translateY(0) scale(0.4); opacity:0.95; } 100%{ transform:translateY(-70px) scale(1.1); opacity:0; } }
+.finale-overlay{ position:fixed; inset:0; z-index:10; display:flex; flex-direction:column; align-items:center; justify-content:center; background:radial-gradient(ellipse at 50% 50%, rgba(28,86,64,0.6) 0%, rgba(5,18,9,0.95) 70%); opacity:0; pointer-events:none; transition:opacity 1.4s ease; }
+.finale-overlay.active{ opacity:1; pointer-events:auto; }
+.finale-title{ font-family:var(--serif); font-weight:700; letter-spacing:0.14em; text-transform:uppercase; font-size:clamp(15px,2.6vw,20px); color:var(--gold); opacity:0; transition:opacity 1.6s ease 0.6s; margin-bottom:clamp(18px,4vh,36px); text-align:center; }
+.finale-overlay.active .finale-title{ opacity:0.9; }
+.finale-row{ display:flex; align-items:center; gap:clamp(10px,3vw,30px); }
+.finale-card{ width:clamp(120px,24vw,220px); aspect-ratio:3/4; position:relative; transform:scale(0.6); opacity:0; transition:transform 1.3s cubic-bezier(.2,.7,.3,1), opacity 1s ease; }
+.finale-overlay.active .finale-card{ transform:scale(1); opacity:1; }
+.finale-overlay.active #finaleCard2{ transition-delay:0.2s; }
+.finale-card .card-face{ position:relative; inset:auto; width:100%; height:100%; transform:none; backface-visibility:visible; }
+.finale-card .card-number{ font-size:clamp(30px,6.5vw,56px); left:10%; bottom:6%; }
+.finale-heart{ width:clamp(34px,7vw,60px); opacity:0; transform:scale(0.3); transition:all 1s ease 1s; }
+.finale-overlay.active .finale-heart{ opacity:1; transform:scale(1); animation:beat 1.2s ease-in-out 2s infinite; }
+@keyframes beat{ 0%,100%{ transform:scale(1); } 15%{ transform:scale(1.18); } 30%{ transform:scale(1); } 45%{ transform:scale(1.12); } }
+.finale-note{ margin-top:clamp(16px,3.5vh,30px); max-width:520px; text-align:center; padding:0 20px; font-size:clamp(12px,1.9vw,15px); line-height:1.6; color:#E6EFE8; opacity:0; transition:opacity 1.4s ease 1.6s; }
+.finale-overlay.active .finale-note{ opacity:0.95; }
+@media (prefers-reduced-motion:reduce){ .card, .float-heart, .finale-card, .finale-overlay, .header, .board-wrap, .finale-heart{ transition-duration:0.01ms !important; animation-duration:0.01ms !important; } }
+.card:focus-visible .card-face{ outline:2px solid var(--white); outline-offset:2px; }
+</style>
+</head>
+<body>
+<div class="scene">
+  <div class="ambient" id="ambient"></div>
+  <header class="header" id="header"><h1 id="t1">Final Stage</h1><p id="t2">A Christmas Memory Game</p></header>
+  <div class="board-wrap" id="boardWrap"><div class="board" id="board"></div></div>
+</div>
+<div class="finale-overlay" id="finaleOverlay">
+  <div class="finale-title" id="t3">Merry Christmas</div>
+  <div class="finale-row">
+    <div class="finale-card" id="finaleCard1"></div>
+    <svg class="finale-heart" viewBox="0 0 100 100"><path d="M50,4 L61,38 L97,38 L68,59 L79,94 L50,73 L21,94 L32,59 L3,38 L39,38 Z" fill="#E8B931"/></svg>
+    <div class="finale-card" id="finaleCard2"></div>
+  </div>
+  <div class="finale-note" id="t4"></div>
+</div>
+<script>
+(function(){
+const ES = /(^|[?&])lang=es\b/.test(location.search) || /^es\b/i.test(new URLSearchParams(location.search).get('lang') || '');
+const TXT = ES ? {
+  t1:'Fase final', t2:'Un memory navideño', t3:'Feliz Navidad',
+  t4:'Puffer y Marina pasan juntos su primera Navidad.<br>Sus números, en este orden, son tu último código.',
+  down:'Carta boca abajo', up:'Carta descubierta', lang:'es', title:'Puffer Christmas Hunt · Fase final'
+} : {
+  t1:'Final Stage', t2:'A Christmas Memory Game', t3:'Merry Christmas',
+  t4:'Puffer and Marina are spending their first Christmas together.<br>Their numbers, in this order, are your last code.',
+  down:'Face-down card', up:'Revealed card', lang:'en', title:'Puffer Christmas Hunt · Final Stage'
+};
+['t1','t2','t3','t4'].forEach(id => document.getElementById(id).innerHTML = TXT[id]);
+document.documentElement.lang = TXT.lang; document.title = TXT.title;
+
+const HEART = 'M50,4 L61,38 L97,38 L68,59 L79,94 L50,73 L21,94 L32,59 L3,38 L39,38 Z';
+const heartSvg = (fill) => `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="${HEART}" fill="${fill}"/></svg>`;
+const ASSETS = 'assets/';
+
+/* 11 parejas normales. Sus números son señuelos: solo cuentan los dos peces globo. */
+const NORMAL = [
+  { name:'pulpo', num:0 }, { name:'tiburon', num:7 }, { name:'cangrejo', num:3 }, { name:'raya', num:3 },
+  { name:'pez_payaso', num:8 }, { name:'tortuga', num:9 }, { name:'caballito_mar', num:6 }, { name:'estrella_mar', num:1 },
+  { name:'delfin', num:4 }, { name:'ballena', num:2 }, { name:'foca', num:9 },
+];
+/* Cartas especiales sin pareja: Puffer (2) y Marina (5) -> código 25 */
+const SPECIAL = [ { name:'pez_globo_1', num:2, order:0 }, { name:'pez_globo_2', num:5, order:1, mirror:true } ];
+
+function buildDeck(){
+  const deck = [];
+  NORMAL.forEach(a => { for(let c=0;c<2;c++) deck.push({ uid:`${a.name}-${c}`, pairId:a.name, num:a.num, img:ASSETS+a.name+'.png', special:false }); });
+  SPECIAL.forEach(a => deck.push({ uid:a.name, pairId:a.name, num:a.num, img:ASSETS+a.name+'.png', special:true, order:a.order, mirror:!!a.mirror }));
+  return deck;
+}
+function shuffle(arr){ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; }
+
+const boardEl = document.getElementById('board');
+const finaleOverlay = document.getElementById('finaleOverlay');
+const finaleCard1 = document.getElementById('finaleCard1');
+const finaleCard2 = document.getElementById('finaleCard2');
+const headerEl = document.getElementById('header');
+const boardWrapEl = document.getElementById('boardWrap');
+let deck = [], cardEls = new Map(), flippedUids = [], lockBoard = false;
+
+function frontFace(cardData){
+  const front = document.createElement('div');
+  front.className = 'card-face card-front';
+  const img = document.createElement('img');
+  img.src = cardData.img; img.alt = '';
+  if(cardData.mirror) img.style.transform = 'scaleX(-1)';
+  front.appendChild(img);
+  if(cardData.special){ const h = document.createElement('div'); h.className='mini-heart'; h.innerHTML = heartSvg('#E8B931'); front.appendChild(h); }
+  const numEl = document.createElement('div'); numEl.className = 'card-number'; numEl.textContent = cardData.num; front.appendChild(numEl);
+  return front;
+}
+function createCardElement(cardData){
+  const card = document.createElement('div');
+  card.className = 'card' + (cardData.special ? ' special' : '');
+  card.dataset.uid = cardData.uid;
+  card.setAttribute('tabindex','0'); card.setAttribute('role','button'); card.setAttribute('aria-label', TXT.down);
+  const back = document.createElement('div'); back.className = 'card-face card-back';
+  card.appendChild(back); card.appendChild(frontFace(cardData));
+  const activate = () => handleCardClick(cardData.uid);
+  card.addEventListener('click', activate);
+  card.addEventListener('keydown', e => { if(e.key==='Enter'||e.key===' '){ e.preventDefault(); activate(); } });
+  return card;
+}
+function renderBoard(){ boardEl.innerHTML=''; cardEls.clear(); deck.forEach(c => { const el = createCardElement(c); boardEl.appendChild(el); cardEls.set(c.uid, el); }); }
+const findCardData = uid => deck.find(c => c.uid === uid);
+function handleCardClick(uid){
+  if(lockBoard) return;
+  const el = cardEls.get(uid);
+  if(!el || el.classList.contains('flipped') || el.classList.contains('removed') || flippedUids.includes(uid)) return;
+  el.classList.add('flipped'); el.setAttribute('aria-label', TXT.up);
+  flippedUids.push(uid);
+  if(flippedUids.length === 2){ lockBoard = true; setTimeout(evaluatePair, 750); }
+}
+function unflip(uid){ const el = cardEls.get(uid); el.classList.remove('flipped'); el.setAttribute('aria-label', TXT.down); }
+function remaining(){ return deck.filter(c => !cardEls.get(c.uid).classList.contains('removed')); }
+function evaluatePair(){
+  const [a,b] = flippedUids; const A = findCardData(a), B = findCardData(b);
+  if(!A.special && !B.special && A.pairId === B.pairId){
+    removePair(a,b); flippedUids = []; lockBoard = false; setTimeout(checkForSpecialsOnly, 650); return;
+  }
+  if(A.special && B.special && remaining().length === 2){ flippedUids = []; lockBoard = false; setTimeout(() => triggerFinale(remaining()), 900); return; }
+  unflip(a); unflip(b); flippedUids = []; lockBoard = false;
+}
+function removePair(a,b){
+  [a,b].forEach(uid => { const el = cardEls.get(uid); el.classList.add('matched-flash'); spawnHearts(el); });
+  setTimeout(() => { [a,b].forEach(uid => cardEls.get(uid).classList.add('removed','hidden-slot')); }, 500);
+}
+function spawnHearts(cardEl){
+  const r = cardEl.getBoundingClientRect();
+  for(let i=0;i<6;i++){
+    const h = document.createElement('div'); h.className = 'pop-heart';
+    const s = 8 + Math.random()*10; h.style.width = s+'px'; h.style.height = s*0.9+'px';
+    h.style.left = (r.left + r.width*0.5 + (Math.random()-0.5)*r.width*0.7)+'px';
+    h.style.top = (r.top + r.height*0.5 + (Math.random()-0.5)*r.height*0.5)+'px';
+    h.style.animationDelay = (Math.random()*0.15)+'s';
+    h.innerHTML = heartSvg(Math.random() < 0.5 ? '#E8B931' : '#FFFFFF');
+    document.body.appendChild(h); setTimeout(() => h.remove(), 1200);
+  }
+}
+function checkForSpecialsOnly(){
+  const rem = remaining();
+  if(rem.length === 2 && rem.every(c => c.special) && rem.every(c => cardEls.get(c.uid).classList.contains('flipped'))) setTimeout(() => triggerFinale(rem), 900);
+}
+function buildFinaleCard(container, c){ container.innerHTML = ''; container.appendChild(frontFace(c)); }
+function triggerFinale(specials){
+  headerEl.style.opacity='0.15'; headerEl.style.filter='blur(2px)';
+  boardWrapEl.style.opacity='0.12'; boardWrapEl.style.filter='blur(3px)'; boardWrapEl.style.transform='scale(0.97)';
+  const ordered = specials.slice().sort((a,b) => a.order - b.order); // Puffer primero, Marina después
+  buildFinaleCard(finaleCard1, ordered[0]); buildFinaleCard(finaleCard2, ordered[1]);
+  requestAnimationFrame(() => setTimeout(() => finaleOverlay.classList.add('active'), 300));
+}
+function buildAmbient(){
+  const amb = document.getElementById('ambient'); amb.innerHTML = '';
+  const n = window.innerWidth < 700 ? 9 : 16;
+  const cols = ['#FFFFFF','#E8B931','#D8B45C','#E6F0E9'];
+  for(let i=0;i<n;i++){
+    const h = document.createElement('div'); h.className = 'float-heart';
+    const s = 10 + Math.random()*22; h.style.width = s+'px'; h.style.height = s*0.9+'px';
+    h.style.left = (Math.random()*100)+'%';
+    h.style.setProperty('--drift', ((Math.random()-0.5)*80)+'px');
+    h.style.setProperty('--rot', ((Math.random()-0.5)*40)+'deg');
+    h.style.setProperty('--op', (0.15 + Math.random()*0.3).toFixed(2));
+    h.style.animationDuration = (11 + Math.random()*12)+'s';
+    h.style.animationDelay = (Math.random()*14)+'s';
+    h.innerHTML = heartSvg(cols[i % cols.length]);
+    amb.appendChild(h);
+  }
+}
+deck = shuffle(buildDeck()); renderBoard(); buildAmbient();
+})();
+</script>
+</body>
+</html>
